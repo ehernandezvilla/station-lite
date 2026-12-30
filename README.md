@@ -14,7 +14,7 @@
   <code>…-Setup.exe</code> · <code>…-win-x64.zip</code> (portable)
 </p>
 
-[Español](#español) · [English](#english) · [Rendimiento / Performance](docs/benchmark/README.md)
+[Español](#español) · [English](#english) · [Rendimiento / Performance](docs/benchmark/README.md) · [Historial / Changelog](changelog.md)
 
 <p align="center">
   <img src="docs/aurora.png" alt="Station Lite · Aurora" width="48%" align="middle">
