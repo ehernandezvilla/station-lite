@@ -31,3 +31,4 @@ foreach ($skin in @('--test','--test aurora')) {
 $hash = (Get-FileHash "$work/$name" -Algorithm SHA256).Hash
 "$hash  $name`n" | Set-Content "$work/$name.sha256" -Encoding ASCII -NoNewline
 Copy-Item "$work/$name","$work/$name.sha256" -Destination $dist -Force
+.\Build-Installer.ps1 -Version $Version -Payload $test -Output $dist
