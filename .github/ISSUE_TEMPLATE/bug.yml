@@ -1,0 +1,60 @@
+﻿name: "Error / Bug report"
+description: "Reporta un problema reproducible. Report a reproducible problem."
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No publiques credenciales, tokens ni archivos de sesión. Oculta datos personales en capturas.
+        Keep credentials, tokens and session files private. Redact personal information in screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Station Lite / Station Lite version
+      placeholder: "v0.1.0-beta.1, v0.2.0, commit…"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versión de Windows / Windows version
+      placeholder: "Windows 11 24H2"
+  - type: dropdown
+    id: output
+    attributes:
+      label: Salida de audio / Audio output
+      options:
+        - Este PC / This PC
+        - Móvil / Phone
+        - Ambas / Both
+        - No aplica / Not applicable
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Diseño / Layout
+      options:
+        - Station (Winamp)
+        - Aurora
+        - Ambos / Both
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado y mensaje de error / Actual result and error message
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado / Expected result
+    validations:
+      required: true

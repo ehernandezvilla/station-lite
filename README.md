@@ -1,11 +1,18 @@
 ﻿# Station Lite
 
+![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 [![Windows CI](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml)
 [![Release](https://img.shields.io/github/v/release/ehernandezvilla/station-lite?include_prereleases)](https://github.com/ehernandezvilla/station-lite/releases)
 [![Downloads](https://img.shields.io/github/downloads/ehernandezvilla/station-lite/total)](https://github.com/ehernandezvilla/station-lite/releases)
 [![License](https://img.shields.io/github/license/ehernandezvilla/station-lite)](LICENSE)
 
-**[Descargar / Download · Windows x64](https://github.com/ehernandezvilla/station-lite/releases)** · `StationLite-…-win-x64.zip`
+<p align="center">
+  <a href="https://github.com/ehernandezvilla/station-lite/releases">
+    <img alt="Descargar / Download Station Lite for Windows x64" height="42" src="https://img.shields.io/badge/%E2%86%93%20Descargar%20%2F%20Download-Windows%20x64-94F9C3?style=for-the-badge&amp;labelColor=19272A">
+  </a>
+  <br>
+  <code>StationLite-…-win-x64.zip</code>
+</p>
 
 [Español](#español) · [English](#english)
 
@@ -106,6 +113,10 @@ La sesión se protege con DPAPI para el usuario de Windows. La versión portáti
 Session data is protected with Windows DPAPI. Portable and installed copies share preferences in `%LOCALAPPDATA%\StationLite`. Loopback ports 8787 and 18788 are used for authorization and playback.
 
 Station Lite is an independent project and is not affiliated with Spotify.
+
+## Participa / Contribute
+
+[Reportar un error / Report a bug](https://github.com/ehernandezvilla/station-lite/issues/new?template=bug.yml) · [Sugerir una mejora / Request a feature](https://github.com/ehernandezvilla/station-lite/issues/new?template=feature.yml)
 
 ## Licencia / License
 

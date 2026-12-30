@@ -1,0 +1,22 @@
+﻿name: "Mejora / Feature request"
+description: "Sugiere una función o mejora. Suggest a feature or improvement."
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué te gustaría hacer? / What would you like to do?
+      description: Describe una situación concreta. Describe a specific use case.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: ¿Cómo debería funcionar? / How should it work?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas o ejemplos / Alternatives or examples
+      description: Puedes adjuntar un boceto sin datos personales. Feel free to include a sketch without personal data.

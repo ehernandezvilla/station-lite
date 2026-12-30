@@ -1,0 +1,32 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="night" x2="1" y2=".3">
+      <stop stop-color="#090f15"/><stop offset="1" stop-color="#173637"/>
+    </linearGradient>
+    <linearGradient id="signal">
+      <stop stop-color="#83ff68"/><stop offset="1" stop-color="#78edcb"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#89fcde" stroke-opacity=".07"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="640" fill="url(#night)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <g font-family="Segoe UI, sans-serif">
+    <path d="M85 171v-26m13 26v-48m13 48v-35m13 35v-19" stroke="#8cfac1" stroke-width="8"/>
+    <text x="151" y="163" font-family="Consolas, monospace" font-size="23" letter-spacing="3" fill="#90fad1">WINDOWS x64</text>
+    <text x="76" y="291" font-size="103" letter-spacing="-5" font-weight="bold" fill="#f0f9f7">Station <tspan fill="#8cfac1">Lite</tspan></text>
+    <text x="83" y="357" font-size="35" fill="#d3e6e4">A compact player for Spotify</text>
+    <text x="83" y="409" font-size="29" fill="#a3bdbe">Two layouts. One click to switch.</text>
+  </g>
+  <g stroke="url(#signal)" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M86 489v4 M98 483v16 M110 475v32 M122 466v50 M134 481v20 M146 487v8 M158 477v28 M170 460v62 M182 470v42 M194 481v20 M206 487v8 M218 488v6 M230 480v22 M242 471v40 M254 479v24 M266 488v6 M278 482v18 M290 468v46 M302 454v74 M314 463v56 M326 478v26 M338 486v10 M350 489v4 M362 483v16 M374 473v36 M386 480v22 M398 486v10 M410 481v20 M422 464v54 M434 472v38 M446 482v18 M458 488v6 M470 486v10 M482 478v26 M494 469v44 M506 478v26 M518 484v14 M530 489v4 M542 487v8 M554 482v18 M566 487v8 M578 489v4"/>
+  </g>
+  <rect x="772" y="50" width="426" height="314" fill="#000" opacity=".6" filter="url(#shadow)"/>
+  <image x="772" y="32" width="426" height="314" xlink:href="aurora.png"/>
+  <rect x="664" y="378" width="426" height="246" fill="#000" opacity=".7" filter="url(#shadow)"/>
+  <image x="664" y="360" width="426" height="246" xlink:href="winamp.png"/>
+</svg>
