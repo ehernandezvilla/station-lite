@@ -2,6 +2,11 @@
 
 [Español](#español) · [English](#english)
 
+<p align="center">
+  <img src="docs/aurora.png" alt="Station Lite · Aurora" width="48%" align="middle">
+  <img src="docs/winamp.png" alt="Station Lite · Winamp" width="48%" align="middle">
+</p>
+
 ## Español
 
 Station Lite es un reproductor independiente para Windows x64 que usa Spotify Connect. La interfaz nativa en C# ofrece dos diseños, Winamp clásico y Aurora. Puedes consultar la biblioteca sin iniciar el motor de audio. Al reproducir en el PC, la aplicación carga el Web Playback SDK dentro de WebView2.
