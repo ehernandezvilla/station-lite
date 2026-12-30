@@ -19,3 +19,4 @@ if($LASTEXITCODE){throw 'Compile'}
 & $compiler @refs /define:EMBED,BENCH /out:Integrado/Medir.exe Station.cs Embedded.cs Language.cs Bench.cs
 if($LASTEXITCODE){throw 'Benchmark'}
 Copy-Item Instalar-integrado.cmd Integrado/Instalar.cmd -Force
+Copy-Item LICENSE Integrado/LICENSE-StationLite.txt -Force

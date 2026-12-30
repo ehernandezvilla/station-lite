@@ -75,3 +75,9 @@ La sesión se protege con DPAPI para el usuario de Windows. La versión portáti
 Session data is protected with Windows DPAPI. Portable and installed copies share preferences in `%LOCALAPPDATA%\StationLite`. Loopback ports 8787 and 18788 are used for authorization and playback.
 
 Station Lite is an independent project and is not affiliated with Spotify.
+
+## Licencia / License
+
+El código de Station Lite se distribuye bajo la [licencia MIT](LICENSE). Los componentes y servicios de terceros conservan sus propias licencias y condiciones.
+
+Station Lite source code is released under the [MIT License](LICENSE). Third-party components and services remain subject to their own licenses and terms.
