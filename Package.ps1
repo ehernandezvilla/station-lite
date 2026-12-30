@@ -29,5 +29,5 @@ foreach ($skin in @('--test','--test aurora')) {
  Write-Host "Passed $skin"
 }
 $hash = (Get-FileHash "$work/$name" -Algorithm SHA256).Hash
-"$hash  $name" | Set-Content "$work/$name.sha256" -Encoding ASCII
+"$hash  $name`n" | Set-Content "$work/$name.sha256" -Encoding ASCII -NoNewline
 Copy-Item "$work/$name","$work/$name.sha256" -Destination $dist -Force
