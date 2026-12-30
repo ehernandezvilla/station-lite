@@ -1,0 +1,15 @@
+﻿*.local
+*.exe
+*.bin
+*.dll
+*.zip
+*.log
+*.pfx
+*.key
+.env
+.env.*
+.vs/
+*.user
+*.WebView2/
+/lab-webview/
+/Integrado/

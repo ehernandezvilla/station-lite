@@ -1,0 +1,77 @@
+﻿# Station Lite
+
+[Español](#español) · [English](#english)
+
+## Español
+
+Station Lite es un reproductor independiente para Windows x64 que usa Spotify Connect. La interfaz nativa en C# ofrece dos diseños, Winamp clásico y Aurora. Puedes consultar la biblioteca sin iniciar el motor de audio. Al reproducir en el PC, la aplicación carga el Web Playback SDK dentro de WebView2.
+
+### Primer uso
+
+1. Instala .NET Framework 4.8 y [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) si faltan. Para reproducir necesitas Spotify Premium.
+2. Si descargaste el código fuente, compílalo con los comandos de [Build](#build). Si ya tienes el paquete compilado, abre `StationLite.exe` o ejecuta `Instalar.cmd` y busca **Station Lite** en Inicio. El instalador es por usuario.
+3. Registra tu aplicación en [Spotify Dashboard](https://developer.spotify.com/dashboard) con Web API y Web Playback SDK. Configura exactamente `http://127.0.0.1:8787/callback` como URI de redirección. Introduce el **Client ID** público cuando se solicite. Mantén el Client Secret fuera de la aplicación.
+4. Pulsa **Conectar** y autoriza Spotify en el navegador. Si usas una aplicación con acceso restringido, comprueba que la cuenta esté autorizada en el Dashboard.
+5. Haz doble clic en una canción o lista para escuchar en **Este PC**. Para controlar un teléfono, abre Spotify en él, pulsa **Móvil** y selecciona el equipo con doble clic.
+
+### Controles
+
+- **EN / ES** cambia el idioma de la interfaz y guarda tu preferencia. El botón indica el idioma de destino. El idioma inicial es español.
+- **Aurora / Winamp** cambia el diseño en la misma ventana.
+- **Biblioteca** muestra u oculta favoritos, listas, recientes, búsqueda y cola. La vista inicial muestra hasta diez favoritos y diez listas.
+- **Ocultar** mantiene la reproducción en la bandeja. Haz doble clic en el icono para volver o usa el menú contextual para cerrar el motor de audio.
+- **Salir cuenta** cierra la sesión local. Antes de cambiar el Client ID, cierra la sesión.
+
+## English
+
+Station Lite is an independent Windows x64 player for Spotify Connect. Its native C# interface includes classic Winamp and Aurora layouts. Browsing your library leaves the audio engine unloaded. Local playback starts the Spotify Web Playback SDK inside WebView2.
+
+### Getting started
+
+1. Install .NET Framework 4.8 and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if needed. Playback requires Spotify Premium.
+2. For a source checkout, follow [Build](#build). For a compiled package, run `StationLite.exe` directly or use `Instalar.cmd` to add **Station Lite** to your Windows Start menu.
+3. Register your app in the [Spotify Dashboard](https://developer.spotify.com/dashboard) with Web API and Web Playback SDK access. Add the exact redirect URI `http://127.0.0.1:8787/callback`. Enter your public **Client ID** when prompted. Keep your Client Secret out of the app.
+4. Click **EN** in the header to switch from Spanish to English. Click **Connect** and authorize Spotify in your browser. If your app has restricted access, check that the account is authorized in the Dashboard.
+5. Double-click a song or playlist to play on **This PC**. To control a phone, open Spotify on it, click **Phone** and double-click the device.
+
+### Controls
+
+- **EN / ES** switches to the language shown on the button and saves the setting.
+- **Aurora / Winamp** changes the layout in place.
+- **Library** toggles the search, liked songs, playlists, recent tracks and queue panel. The initial view shows up to ten liked songs and ten playlists.
+- **Hide** keeps playback running in the system tray. Double-click the tray icon to restore the window. The tray menu can also release the audio engine.
+- **Sign out** ends the local session. Sign out before switching Client IDs.
+
+## Build
+
+Windows x64 · Windows PowerShell 5.1 · .NET Framework 4.8 · curl.exe
+
+```powershell
+.\Build.ps1
+.\Integrado\StationLite.exe
+```
+
+La compilación descarga el SDK de WebView2 desde NuGet y verifica su SHA-256. Para distribuir, usa una compilación limpia y conserva la licencia del SDK.
+
+The build downloads the WebView2 SDK from NuGet and verifies its SHA-256. Distribute a clean build with the SDK license. Never include local configuration or session files.
+
+### Pruebas / Tests
+
+```powershell
+foreach ($skin in @('--test', '--test aurora')) {
+    $p = Start-Process .\Integrado\StationLite.exe -ArgumentList $skin -Wait -PassThru
+    if ($p.ExitCode) { throw "Test failed ($skin)" }
+}
+```
+
+Las pruebas usan datos simulados. Con la aplicación cerrada y una sesión autorizada, `Integrado\Medir.exe` mide CPU y memoria en reposo y comprueba el registro del dispositivo.
+
+Tests use simulated data. With the app closed and an authorized session, `Integrado\Medir.exe` measures idle CPU and memory and checks device registration. It does not test audible playback.
+
+### Datos locales / Local data
+
+La sesión se protege con DPAPI para el usuario de Windows. La versión portátil y la instalada comparten preferencias en `%LOCALAPPDATA%\StationLite`. Los puertos locales 8787 y 18788 se usan para autorización y reproducción.
+
+Session data is protected with Windows DPAPI. Portable and installed copies share preferences in `%LOCALAPPDATA%\StationLite`. Loopback ports 8787 and 18788 are used for authorization and playback.
+
+Station Lite is an independent project and is not affiliated with Spotify.
