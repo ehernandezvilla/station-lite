@@ -14,7 +14,7 @@
   <code>StationLite-…-win-x64.zip</code>
 </p>
 
-[Español](#español) · [English](#english)
+[Español](#español) · [English](#english) · [Rendimiento / Performance](docs/benchmark/README.md)
 
 <p align="center">
   <img src="docs/aurora.png" alt="Station Lite · Aurora" width="48%" align="middle">
@@ -24,6 +24,12 @@
 ## Español
 
 Station Lite es un reproductor independiente para Windows x64 que usa Spotify Connect. La interfaz nativa en C# ofrece dos diseños, Winamp clásico y Aurora. Puedes consultar la biblioteca sin iniciar el motor de audio. Al reproducir en el PC, la aplicación carga el Web Playback SDK dentro de WebView2.
+
+### Rendimiento
+
+En una prueba de tres minutos con la misma canción, Station Lite sin ondas promedió **307 MiB de memoria privada**. Spotify de escritorio promedió 834 MiB y Chrome con Spotify Web, 1.220 MiB tras excluir los procesos identificados como extensiones. La cifra de Chrome incluye el navegador compartido. No medimos cuánto añade abrir Spotify en un navegador ya en uso. Con las aplicaciones minimizadas, Spotify de escritorio usó menos CPU que Station Lite.
+
+[Ver gráficos, condiciones y resultados por minuto](docs/benchmark/README.md)
 
 ### Primer uso
 
@@ -46,6 +52,12 @@ Station Lite es un reproductor independiente para Windows x64 que usa Spotify Co
 ## English
 
 Station Lite is an independent Windows x64 player for Spotify Connect. Its native C# interface includes classic Winamp and Aurora layouts. Browsing your library leaves the audio engine unloaded. Local playback starts the Spotify Web Playback SDK inside WebView2.
+
+### Performance
+
+During a three-minute test with the same track, Station Lite with the visualizer off averaged **307 MiB of private memory**. Spotify Desktop averaged 834 MiB and Chrome running Spotify Web averaged 1,220 MiB after excluding identified extension processes. The Chrome figure includes shared browser processes. We did not measure the extra memory used by opening Spotify in an existing browser session. When minimized, Spotify Desktop used less CPU than Station Lite.
+
+[See charts, test conditions and per-minute results](docs/benchmark/README.md)
 
 ### Getting started
 
