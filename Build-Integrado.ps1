@@ -14,9 +14,9 @@ try {
 } finally {Pop-Location}
 $compiler="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $refs=@('/nologo','/platform:x64','/optimize+','/lib:Integrado','/r:Microsoft.Web.WebView2.Core.dll','/r:Microsoft.Web.WebView2.WinForms.dll','/r:System.Net.Http.dll','/r:System.Web.Extensions.dll','/r:System.Security.dll')
-& $compiler @refs /target:winexe /define:EMBED /out:Integrado/StationLite.exe Station.cs Embedded.cs Language.cs
+& $compiler @refs /target:winexe /define:EMBED /out:Integrado/StationLite.exe Station.cs Library.cs Levels.cs Embedded.cs Language.cs
 if($LASTEXITCODE){throw 'Compile'}
-& $compiler @refs /define:EMBED,BENCH /out:Integrado/Medir.exe Station.cs Embedded.cs Language.cs Bench.cs
+& $compiler @refs /define:EMBED,BENCH /out:Integrado/Medir.exe Station.cs Library.cs Levels.cs Embedded.cs Language.cs Bench.cs
 if($LASTEXITCODE){throw 'Benchmark'}
 Copy-Item Instalar-integrado.cmd Integrado/Instalar.cmd -Force
 Copy-Item LICENSE Integrado/LICENSE-StationLite.txt -Force

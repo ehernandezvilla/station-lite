@@ -73,6 +73,15 @@ partial class Station {
   new[]{"Control remoto","Remote control"},
   new[]{"Conecta tu cuenta de Spotify","Connect your Spotify account"},
   new[]{"Biblioteca","Library"},
+  new[]{"Lista no disponible. Prueba con doble clic.","Playlist unavailable. Try double-clicking."},
+  new[]{"Contenido no disponible.","Content unavailable."},
+  new[]{"Las ondas requieren Este PC.","Levels require This PC."},
+  new[]{"Medidor de audio no disponible.","Audio meter unavailable."},
+  new[]{"Inicio","Home"},new[]{"Artistas","Artists"},new[]{"Álbumes","Albums"},
+  new[]{"Pódcasts","Podcasts"},new[]{"Episodios","Episodes"},new[]{"Audiolibros","Audiobooks"},
+  new[]{"Canciones","Songs"},new[]{"Abrir","Open"},new[]{"Más","More"},
+  new[]{"Sin resultados","No results"},new[]{"Falta permiso para leer artistas.","Missing artist permission."},
+  new[]{"No se pudo abrir Spotify.","Could not open Spotify."},
   new[]{"Buscar","Search"},
   new[]{"+ Cola","+ Queue"},
   new[]{"Listas","Lists"},
@@ -97,7 +106,10 @@ partial class Station {
  }
  void changeLanguage(bool persist){
   if(persist)File.WriteAllText(languagePath,english?"es":"en");
-  english=!english;
+  english=!english;translateSelectors();
+  updateBrand();
+  favorite.AccessibleName=T("Favoritos");
+  refreshModes();
   language.Text=english?"ES":"EN";
   language.AccessibleName=english?"Cambiar a español":"Switch to English";
   Text=T(Text);

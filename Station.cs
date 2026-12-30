@@ -37,7 +37,7 @@ partial class Station : Form {
     throw new Exception(T("Acceso rechazado · HTTP ")+(int)r.StatusCode);
    }
    var j=json.DeserializeObject(await r.Content.ReadAsStringAsync());
-   if(get(j,"scope")!=null)streaming=canStream(s(j,"scope"));
+   if(get(j,"scope")!=null){streaming=canStream(s(j,"scope"));followAllowed=s(j,"scope").Split(' ').Contains("user-follow-read");}
    access=s(j,"access_token");expires=DateTime.UtcNow.AddSeconds(Convert.ToInt32(get(j,"expires_in"))-90);
    if(get(j,"refresh_token")!=null){
     refresh=s(j,"refresh_token");
@@ -57,7 +57,7 @@ partial class Station : Form {
    l.Prefixes.Add("http://127.0.0.1:8787/");
    try{l.Start();}catch(HttpListenerException){throw new Exception(T("Puerto 8787 ocupado o bloqueado."));}
    connect.Text=T("Esperando");status.Text=T("Autoriza Spotify en el navegador…");
-   Process.Start("https://accounts.spotify.com/authorize?response_type=code&client_id="+esc(client)+"&redirect_uri="+esc(redirect)+"&code_challenge_method=S256&code_challenge="+challenge+"&state="+state+(audio?"&show_dialog=true":"")+"&scope="+esc((audio?audioScopes+" ":"")+"user-read-playback-state user-modify-playback-state user-library-read user-library-modify playlist-read-private user-read-recently-played"));
+   Process.Start("https://accounts.spotify.com/authorize?response_type=code&client_id="+esc(client)+"&redirect_uri="+esc(redirect)+"&code_challenge_method=S256&code_challenge="+challenge+"&state="+state+(audio?"&show_dialog=true":"")+"&scope="+esc((audio?audioScopes+" ":"")+"user-read-playback-state user-modify-playback-state user-library-read user-library-modify playlist-read-private user-follow-read user-read-recently-played"));
    var timeout=Task.Delay(150000);
    while(true){
     var req=l.GetContextAsync();
@@ -96,12 +96,17 @@ partial class Station : Form {
    using(var r=await http.SendAsync(req)){
     int n=(int)r.StatusCode;
     if(n==401)expires=DateTime.MinValue;
+    if((n==403||n==404)&&path.StartsWith("playlists/"))throw new Exception(T("Lista no disponible. Prueba con doble clic."));
+    if(n==404&&verb=="GET"&&!path.StartsWith("me/player"))throw new Exception(T("Contenido no disponible."));
     if(n==429)retry=DateTime.UtcNow.Add(r.Headers.RetryAfter==null?TimeSpan.FromMinutes(1):r.Headers.RetryAfter.Delta??TimeSpan.FromMinutes(1));
     if(!r.IsSuccessStatusCode)throw new Exception(n==404?T("Vuelve a activar la salida."):n==403?T("Spotify restringe esta acción (403)."):"Spotify · HTTP "+n);
-    string raw=await r.Content.ReadAsStringAsync();
-    return string.IsNullOrWhiteSpace(raw)?null:json.DeserializeObject(raw);
+    return parseApiResult(verb,r.Content==null?null:await r.Content.ReadAsStringAsync());
    }
   }
+ }
+ static object parseApiResult(string verb,string raw){
+  // Playback commands can return a plain-text acknowledgement.
+  return verb!="GET"||string.IsNullOrWhiteSpace(raw)?null:json.DeserializeObject(raw);
  }
  bool aura=File.Exists(theme),busy,playing;
  int pos,duration,volume;
@@ -120,8 +125,28 @@ partial class Station : Form {
  T add<T>(T c,int x,int y,int w,int h,string text="") where T:Control{
   c.SetBounds(x,y,w,h);c.Text=text;c.BackColor=panel;c.ForeColor=accent;Controls.Add(c);return c;
  }
- Label brand;
- Button skin;
+ Button brand;
+ void updateBrand(){
+  brand.Text=aura?"AURORA":"STATION";
+  brand.FlatStyle=FlatStyle.Flat;
+  brand.BackColor=panel;brand.ForeColor=accent;
+  string hint=(english?"Switch to ":"Cambiar a ")+(aura?"Station (Winamp)":"Aurora");
+  brand.AccessibleDescription=hint;
+  modeTips.SetToolTip(brand,hint);
+ }
+ void drawBrand(object sender,PaintEventArgs e){
+  int y=brand.Height/2,x=brand.Width-30;
+  using(var pen=new Pen(accent,1.6f)){
+   for(int i=0;i<4;i++){
+    int h=i==1?14:i==2?10:6;
+    e.Graphics.DrawLine(pen,16+i*3,y+6,16+i*3,y+6-h);
+   }
+   e.Graphics.DrawLine(pen,x,y-3,x+12,y-3);
+   e.Graphics.DrawLine(pen,x+12,y-3,x+9,y-6);
+   e.Graphics.DrawLine(pen,x,y+3,x+12,y+3);
+   e.Graphics.DrawLine(pen,x,y+3,x+3,y+6);
+  }
+ }
  [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
  static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
  void paintCaption(){
@@ -138,6 +163,7 @@ partial class Station : Form {
   if(brand!=null)paintCaption();
  }
  void styleButton(Button b){
+  b.Tag=null;
   int w=b.Width;
   b.Region=null;
   b.BackColor=panel;b.ForeColor=accent;
@@ -176,8 +202,7 @@ partial class Station : Form {
    title.SetBounds(x,48,410-x,size-44);
    artist.SetBounds(x,y-52,410-x,22);
    time.SetBounds(x,y-30,410-x,22);
-   brand.Text=aura?"◈  AURORA":"▥ STATION";
-   skin.Text=aura?"Winamp":"Aurora";
+   updateBrand();
    compact+=delta;expand(opened);paintCaption();
    if(Visible&&Bottom>Screen.FromControl(this).WorkingArea.Bottom)Top=Math.Max(Screen.FromControl(this).WorkingArea.Top,Screen.FromControl(this).WorkingArea.Bottom-Height);
   }finally{ResumeLayout(true);Invalidate(true);}
@@ -316,7 +341,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
  }
  async Task home(){
   expand(true);status.Text=T("Cargando tu biblioteca…");
-  ids.Clear();list.Items.Clear();
+  resetPages();ids.Clear();list.Items.Clear();
   foreach(var path in new[]{"me/tracks?limit=10","me/playlists?limit=10"}){
    try{
     var j=await api(path);
@@ -339,7 +364,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
  }
  async Task devices(){
   var d=await api("me/player/devices");
-  ids.Clear();list.Items.Clear();
+  resetPages();ids.Clear();list.Items.Clear();
   foreach(var row in rows(d,"devices")){
    if(s(row,"id")==""||Convert.ToBoolean(get(row,"is_restricted"))||s(row,"type")!="Smartphone")continue;
    ids.Add("device:"+s(row,"id"));list.Items.Add(T("Móvil · ")+s(row,"name"));
@@ -353,28 +378,52 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   volume=Convert.ToInt32(get(device,"volume_percent"));
   title.Text=item==null?T("Cuenta conectada"):s(item,"name");
   artist.Text=item==null?T("Elige música de tu biblioteca"):artists(item)+"  "+s(get(item,"show"),"name");
-  status.Text=device==null?(output==""?T("Este PC · doble clic para escuchar"):phone==""?T("Este PC listo · elige música"):T("Móvil listo · elige música")):s(device,"name")+"   /   VOL "+volume+"%   /   "+((shuffle=Convert.ToBoolean(get(j,"shuffle_state")))?"MIX":"")+"   "+(repeat=s(j,"repeat_state"));
+  shuffle=Convert.ToBoolean(get(j,"shuffle_state"));
+  repeat=s(j,"repeat_state");
+  if(repeat!="track"&&repeat!="context")repeat="off";
+  refreshModes();
+  status.Text=device==null?(output==""?T("Este PC · doble clic para escuchar"):phone==""?T("Este PC listo · elige música"):T("Móvil listo · elige música")):s(device,"name")+"   /   VOL "+volume+"%";
   play.Text=playing?"II":"▶";display();
   var images=rows(get(item,"album")??item,"images");
   string url=images.Length==0?"":s(images[Math.Min(1,images.Length-1)],"url");
-  if(url!=cover)artwork(url);
+  albumUrl=url;
+  updateVisualizer();
  }
  bool shuffle;
- string repeat;
- void browse(string path,string key="items"){
-  run(async()=>{
-   var j=await api(path);
-   if(key=="tracks"){j=get(j,key);key="items";}
-   list.Items.Clear();ids.Clear();
-   foreach(var row in rows(j,key)){
-    var t=get(row,"track")??get(row,"item")??row;
-    string id=key=="devices"?"device:"+s(t,"id"):s(t,"uri");
-    if(id==""||id=="device:")continue;
-    ids.Add(id);list.Items.Add(s(t,"name")+"   "+artists(t));
+ string repeat="off";
+ Button mixButton,loopButton,libraryButton;
+ readonly ToolTip modeTips=new ToolTip();
+ void markMode(Button b,bool on,string hint){
+  if(!object.Equals(b.Tag,on)){
+   if(on){
+    b.FlatStyle=FlatStyle.Flat;
+    b.BackColor=accent;b.ForeColor=panel;
+    b.FlatAppearance.MouseOverBackColor=ControlPaint.Light(accent);
+    b.FlatAppearance.MouseDownBackColor=ControlPaint.Dark(accent,.1f);
+   }else{
+    styleButton(b);
+    b.FlatAppearance.MouseDownBackColor=Color.Empty;
    }
-   status.Text=ids.Count+T(" resultados · doble clic para activar");
-   expand(true);
-  });
+   b.Tag=on;
+  }
+  if(b.AccessibleDescription!=hint){b.AccessibleDescription=hint;modeTips.SetToolTip(b,hint);}
+ }
+ void refreshModes(){
+  loopButton.Text=repeat=="track"?"Loop 1":"Loop";
+  markMode(mixButton,shuffle,english?(shuffle?"Shuffle on":"Shuffle off"):(shuffle?"Aleatorio activado":"Aleatorio desactivado"));
+  markMode(loopButton,repeat!="off",english?(repeat=="track"?"Repeat one":repeat=="context"?"Repeat all":"Repeat off"):(repeat=="track"?"Repetir canción":repeat=="context"?"Repetir todo":"Repetición desactivada"));
+  bool open=ClientSize.Height>compact;
+  markMode(libraryButton,open,english?(open?"Close library":"Open library"):(open?"Cerrar biblioteca":"Abrir biblioteca"));
+ }
+ void drawMode(object sender,PaintEventArgs e){
+  var b=(Button)sender;
+  if(object.Equals(b.Tag,true)){
+   using(var brush=new SolidBrush(panel))e.Graphics.FillRectangle(brush,b.Width/2-7,b.Height-6,14,2);
+  }
+ }
+ static string[] playbackTracks(List<string> items,int start){
+  if(!items[start].StartsWith("spotify:track:"))return new[]{items[start]};
+  return items.Skip(start).Where(id=>id.StartsWith("spotify:track:")).ToArray();
  }
  void activate(bool queue){
   if(list.SelectedIndex<0||list.SelectedIndex>=ids.Count)return;
@@ -382,8 +431,30 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   if(id=="")return;
   if(id.StartsWith("device:")){if(!queue&&!busy){phone=id.Substring(7);run(home);}}
   else if(id.StartsWith("spotify:playlist:")){if(!queue)command("/play","PUT",new{context_uri=id});}
+  else if(id.StartsWith("spotify:artist:")||id.StartsWith("spotify:album:")||id.StartsWith("spotify:show:")||id.StartsWith("spotify:audiobook:")||id.StartsWith("spotify:chapter:")){
+   if(!queue)openSelected();
+  }
   else if(queue)command("/queue?uri="+esc(id),"POST");
-  else command("/play","PUT",new{uris=new[]{id}});
+  else if(contextUri!=""&&id.StartsWith("spotify:track:"))command("/play","PUT",new{context_uri=contextUri,offset=new{uri=id}});
+  else command("/play","PUT",new{uris=playbackTracks(ids,list.SelectedIndex)});
+ }
+ Button favorite;
+ void drawHeart(object sender,PaintEventArgs e){
+  var g=e.Graphics;
+  var state=g.Save();
+  g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+  g.TranslateTransform(favorite.ClientSize.Width/2f,favorite.ClientSize.Height/2f);
+  float scale=0.8f*Math.Min(favorite.ClientSize.Width/38f,favorite.ClientSize.Height/30f);
+  g.ScaleTransform(scale,scale);
+  using(var path=new System.Drawing.Drawing2D.GraphicsPath())
+  using(var fill=new SolidBrush(aura?Color.FromArgb(255,70,85):Color.FromArgb(202,15,44))){
+   path.AddBezier(0,-4,-3,-10,-10,-8,-10,-2.5f);
+   path.AddBezier(-10,-2.5f,-10,1,-6,4,0,9);
+   path.AddBezier(0,9,6,4,10,1,10,-2.5f);
+   path.AddBezier(10,-2.5f,10,-8,3,-10,0,-4);
+   g.FillPath(fill,path);
+  }
+  g.Restore(state);
  }
  void like(){
   if(!uri.StartsWith("spotify:track:"))return;
@@ -394,7 +465,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   });
  }
  int compact;
- void expand(bool open){ClientSize=new Size(420,compact+(open?212:0));}
+ void expand(bool open){ClientSize=new Size(420,compact+(open?212:0));refreshModes();}
  void restore(){Show();WindowState=FormWindowState.Normal;Activate();if(refresh!=null&&output!="")run(poll);}
  Station(bool test,bool second){
   if(test)aura=second;
@@ -425,11 +496,11 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   AutoScaleMode=AutoScaleMode.None;StartPosition=FormStartPosition.CenterScreen;
   Font=new Font(aura?"Segoe UI":"Consolas",9,FontStyle.Bold);
   BackColor=color(aura?"0c1416":"27273b");panel=color(aura?"19272a":"090e10");accent=color(aura?"94f9c3":"66ff57");
-  brand=add(new Label{TextAlign=ContentAlignment.MiddleCenter},10,9,91,30,aura?"◈  AURORA":"▥ STATION");
-  language=button(english?"ES":"EN",105,9,42,()=>changeLanguage(!test));
+  brand=button("",10,9,150,()=>switchSkin(!test));
+  brand.Cursor=Cursors.Hand;brand.Paint+=drawBrand;updateBrand();
+  language=button(english?"ES":"EN",165,9,50,()=>changeLanguage(!test));
   language.AccessibleName=english?"Cambiar a español":"Switch to English";
-  skin=button(aura?"Winamp":"Aurora",151,9,78,()=>switchSkin(!test));
-  connect=button(refresh==null?T("Conectar"):T("Salir cuenta"),234,9,100,()=>{
+  connect=button(refresh==null?T("Conectar"):T("Salir cuenta"),220,9,114,()=>{
    if(busy)return;if(refresh==null)run(async()=>{
     await login(true);
     connect.Text=T("Conectado");await home();});
@@ -438,6 +509,13 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   button(T("Ocultar"),339,9,71,Hide);
   int size=aura?136:68,x=size+20,y=size+56;
   art=add(new PictureBox{SizeMode=PictureBoxSizeMode.Zoom},10,48,size,size);
+  art.Paint+=drawLevels;
+  art.Click+=(o,e)=>{
+   if(pc==""||phone!=""){status.Text=T("Las ondas requieren Este PC.");return;}
+   waves=!waves;updateVisualizer();
+  };
+  VisibleChanged+=(o,e)=>{if(waves)updateVisualizer();};
+  FormClosed+=(o,e)=>{stopLevels();if(levelsTimer!=null)levelsTimer.Dispose();};
   title=add(new Label{AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft},x,48,410-x,size-44,"Spotify Connect");
   title.Font=new Font(Font.FontFamily,aura?14:10,FontStyle.Bold);
   artist=add(new Label{AutoEllipsis=true},x,y-52,410-x,22,T("Control remoto"));
@@ -449,26 +527,20 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
   button("|◀",10,y,50,()=>command("/previous","POST"));
   play=button("▶",64,y,60,()=>{command(playing?"/pause":"/play");});
   button("▶|",128,y,50,()=>command("/next","POST"));
-  button("Mix",182,y,48,()=>command("/shuffle?state="+(shuffle?"false":"true")));
-  button("Loop",234,y,50,()=>command("/repeat?state="+(repeat=="off"?"context":repeat=="context"?"track":"off")));
-  button("♥",288,y,38,like);
+  mixButton=button("Mix",182,y,42,()=>command("/shuffle?state="+(shuffle?"false":"true")));
+  loopButton=button("Loop",228,y,56,()=>command("/repeat?state="+(repeat=="off"?"context":repeat=="context"?"track":"off")));
+  favorite=button("",288,y,38,like);
+  favorite.AccessibleName=T("Favoritos");
+  favorite.Paint+=drawHeart;
   button("−",330,y,38,()=>command("/volume?volume_percent="+Math.Max(0,volume-5)));
   button("+",372,y,38,()=>command("/volume?volume_percent="+Math.Min(100,volume+5)));
   y+=36;
   status=add(new Label{TextAlign=ContentAlignment.MiddleLeft,AutoEllipsis=true},10,y,306,30,T("Conecta tu cuenta de Spotify"));
-  button(T("Biblioteca"),320,y,90,()=>{if(ClientSize.Height==compact)run(home);else expand(false);});
+  libraryButton=button(T("Biblioteca"),320,y,90,()=>{if(ClientSize.Height==compact)run(home);else expand(false);});
+  foreach(var b in new[]{mixButton,loopButton,libraryButton})b.Paint+=drawMode;
+  Disposed+=(o,e)=>modeTips.Dispose();
   compact=y+40;y=compact;
-  search=add(new TextBox(),10,y+4,227,25);
-  Action find=()=>{if(search.Text.Trim()!="")browse("search?type=track&limit=10&q="+esc(search.Text.Trim()),"tracks");};
-  search.KeyDown+=(o,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;find();}};
-  button(T("Buscar"),242,y,77,find);button(T("+ Cola"),323,y,87,()=>activate(true));
-  y+=35;
-  button(T("Listas"),10,y,60,()=>browse("me/playlists?limit=50"));
-  button(T("Favoritos"),73,y,79,()=>browse("me/tracks?limit=50"));
-  button(T("Recientes"),155,y,79,()=>browse("me/player/recently-played?limit=50"));
-  button(T("Cola"),237,y,43,()=>browse("me/player/queue","queue"));
-  button(T("Este PC"),283,y,69,()=>run(this.local));
-  button(T("Móvil"),355,y,55,()=>run(devices));
+  libraryControls(y);y+=35;
   list=add(new ListBox{IntegralHeight=false},10,y+36,400,130);
   list.DoubleClick+=(o,e)=>activate(false);
   list.KeyDown+=(o,e)=>{if(e.KeyCode==Keys.Enter)activate(false);};
@@ -524,10 +596,21 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
    while(true)
   using(var f=new Station(test,args.Length>1)){
    if(test){
+    if(parseApiResult("PUT","abc_123")!=null)Environment.Exit(22);
+    f.testLibrary();
+    var tracks=new List<string>{"spotify:track:a","spotify:track:b","","spotify:playlist:p","spotify:track:c"};
+    if(!playbackTracks(tracks,1).SequenceEqual(new[]{"spotify:track:b","spotify:track:c"}))Environment.Exit(24);
+    if(!playbackTracks(tracks,4).SequenceEqual(new[]{"spotify:track:c"}))Environment.Exit(25);
+    if(!Convert.ToBoolean(get(parseApiResult("GET","{\"shuffle_state\":true}"),"shuffle_state")))Environment.Exit(23);
     if(canStream("streaming")||canStream("streaming user-read-private")||!canStream("user-read-email streaming user-read-private"))Environment.Exit(8);
     f.render(json.DeserializeObject(@"{""is_playing"":true,""item"":{""name"":""Demo"",""duration_ms"":90000,""artists"":[{""name"":""Test""}]},""progress_ms"":42000,""device"":{""volume_percent"":55}}"));
     if(f.title.Text!="Demo"||f.volume!=55||!f.playing||f.time.Text!="0:42 / 1:30")Environment.Exit(2);
+    f.render(new J{{"shuffle_state",true},{"repeat_state","context"}});
+    if(f.mixButton.BackColor!=f.accent||f.loopButton.BackColor!=f.accent||f.loopButton.Text!="Loop")Environment.Exit(32);
+    f.render(new J{{"shuffle_state",false},{"repeat_state","track"}});
+    if(f.mixButton.BackColor==f.accent||f.loopButton.Text!="Loop 1")Environment.Exit(33);
     f.render(null);
+    if(f.loopButton.BackColor==f.accent||f.loopButton.Text!="Loop")Environment.Exit(34);
     if(f.playing||f.duration!=0)Environment.Exit(3);
     if(!f.status.Text.StartsWith(f.T("Este PC")))Environment.Exit(4);
     f.pc="desktop";if(f.output!="desktop")Environment.Exit(5);
@@ -535,6 +618,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{
     f.phone="";if(f.output!="desktop")Environment.Exit(7);
     f.changeLanguage(false);if(f.connect.Text!="Connect"||f.language.Text!="ES")Environment.Exit(20);
     f.expand(true);
+    if(f.libraryButton.BackColor!=f.accent)Environment.Exit(35);
     f.list.Items.Add("sample");f.list.SelectedIndex=0;int startHeight=f.Height;
     for(int i=0;i<8;i++){f.switchSkin(false);if(f.list.SelectedIndex!=0||f.output!="desktop"||f.list.Bottom>f.ClientSize.Height||f.seek.Top!=f.art.Bottom+8)Environment.Exit(11);}
     f.changeLanguage(false);if(f.connect.Text!="Conectar"||f.list.SelectedIndex!=0)Environment.Exit(21);

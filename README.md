@@ -22,8 +22,10 @@ Station Lite es un reproductor independiente para Windows x64 que usa Spotify Co
 ### Controles
 
 - **EN / ES** cambia el idioma de la interfaz y guarda tu preferencia. El botón indica el idioma de destino. El idioma inicial es español.
-- **Aurora / Winamp** cambia el diseño en la misma ventana.
-- **Biblioteca** muestra u oculta favoritos, listas, recientes, búsqueda y cola. La vista inicial muestra hasta diez favoritos y diez listas.
+- Haz clic en **STATION** o **AURORA** en la esquina superior izquierda para alternar entre Winamp clásico y Aurora.
+- **Biblioteca** abre un resumen de favoritos y listas. En **Inicio** elige una categoría para ver también artistas seguidos, álbumes, pódcasts, episodios, audiolibros, recientes o la cola. Spotify puede pedirte autorización para leer los artistas que sigues.
+- **Buscar** usa el tipo seleccionado junto al campo de texto. **Abrir** explora una lista, un artista, un álbum, un pódcast o un audiolibro. Los capítulos se abren en Spotify. **◀** vuelve y **Más** carga otra página. Algunas listas y títulos dependen del acceso que conceda Spotify.
+- **Ondas** se activa con un clic en la portada al reproducir en **Este PC**. Otro clic restaura la portada. El medidor refleja todos los sonidos de la salida predeterminada de Windows. Empieza apagado y se detiene al pausar u ocultar la ventana.
 - **Ocultar** mantiene la reproducción en la bandeja. Haz doble clic en el icono para volver o usa el menú contextual para cerrar el motor de audio.
 - **Salir cuenta** cierra la sesión local. Antes de cambiar el Client ID, cierra la sesión.
 
@@ -42,8 +44,10 @@ Station Lite is an independent Windows x64 player for Spotify Connect. Its nativ
 ### Controls
 
 - **EN / ES** switches to the language shown on the button and saves the setting.
-- **Aurora / Winamp** changes the layout in place.
-- **Library** toggles the search, liked songs, playlists, recent tracks and queue panel. The initial view shows up to ten liked songs and ten playlists.
+- Click **STATION** or **AURORA** in the upper left to switch between classic Winamp and Aurora.
+- **Library** opens a summary of liked songs and playlists. Use **Home** to select followed artists, albums, podcasts, episodes, audiobooks, recent tracks or the queue. Spotify may ask for permission to read followed artists.
+- **Search** uses the type selected beside the text field. **Open** explores a playlist, artist, album, podcast or audiobook. Chapters open in Spotify. **◀** goes back and **More** loads the next page. Spotify may restrict access to some playlists and titles.
+- **Audio levels** are off by default. Click the cover while playing on **This PC** to toggle the display. It responds to all sounds on the default Windows output and stops when playback pauses or the window is hidden.
 - **Hide** keeps playback running in the system tray. Double-click the tray icon to restore the window. The tray menu can also release the audio engine.
 - **Sign out** ends the local session. Sign out before switching Client IDs.
 
