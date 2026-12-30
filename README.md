@@ -1,5 +1,12 @@
 ﻿# Station Lite
 
+[![Windows CI](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml)
+[![Release](https://img.shields.io/github/v/release/ehernandezvilla/station-lite?include_prereleases)](https://github.com/ehernandezvilla/station-lite/releases)
+[![Downloads](https://img.shields.io/github/downloads/ehernandezvilla/station-lite/total)](https://github.com/ehernandezvilla/station-lite/releases)
+[![License](https://img.shields.io/github/license/ehernandezvilla/station-lite)](LICENSE)
+
+**[Descargar / Download · Windows x64](https://github.com/ehernandezvilla/station-lite/releases)** · `StationLite-…-win-x64.zip`
+
 [Español](#español) · [English](#english)
 
 <p align="center">
@@ -63,6 +70,21 @@ Windows x64 · Windows PowerShell 5.1 · .NET Framework 4.8 · curl.exe
 La compilación descarga el SDK de WebView2 desde NuGet y verifica su SHA-256. Para distribuir, usa una compilación limpia y conserva la licencia del SDK.
 
 The build downloads the WebView2 SDK from NuGet and verifies its SHA-256. Distribute a clean build with the SDK license. Never include local configuration or session files.
+
+### GitHub Actions
+
+Cada push y pull request compila en Windows, prueba ambos diseños desde el ZIP extraído y verifica el SHA-256 en Linux. El paquete queda disponible durante siete días en [Actions](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml). Usa **Run workflow** para probar sin publicar.
+
+Every push and pull request builds on Windows, tests both layouts from the extracted ZIP and verifies SHA-256 on Linux. The package is available for seven days in [Actions](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml). Use **Run workflow** to test without publishing.
+
+| Tag enviado / Pushed tag | Publicación / Publication |
+| --- | --- |
+| `v0.2.0-beta.1` | Versión preliminar / Pre-release |
+| `v0.2.0` | Versión estable / Stable release |
+
+Solo el envío de un tag de versión publica el ZIP y su archivo `.sha256`. Usa un tag nuevo para cada versión.
+
+Only pushing a version tag publishes the ZIP and its `.sha256` file. Use a new tag for each release.
 
 ### Pruebas / Tests
 
