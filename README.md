@@ -11,7 +11,7 @@
     <img alt="Descargar / Download Station Lite for Windows x64" height="42" src="https://img.shields.io/badge/%E2%86%93%20Descargar%20%2F%20Download-Windows%20x64-94F9C3?style=for-the-badge&amp;labelColor=19272A">
   </a>
   <br>
-  <code>StationLite-…-win-x64.zip</code>
+  <code>…-Setup.exe</code> · <code>…-win-x64.zip</code> (portable)
 </p>
 
 [Español](#español) · [English](#english) · [Rendimiento / Performance](docs/benchmark/README.md)
@@ -34,7 +34,7 @@ En una prueba de tres minutos con la misma canción, Station Lite sin ondas prom
 ### Primer uso
 
 1. Instala .NET Framework 4.8 y [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) si faltan. Para reproducir necesitas Spotify Premium.
-2. Si descargaste el código fuente, compílalo con los comandos de [Build](#build). Si ya tienes el paquete compilado, abre `StationLite.exe` o ejecuta `Instalar.cmd` y busca **Station Lite** en Inicio. El instalador es por usuario.
+2. Cierra Station Lite, incluso en la bandeja. Ejecuta el archivo terminado en `-Setup.exe` y sigue el asistente. Se instala para tu usuario y puedes quitarlo desde **Aplicaciones instaladas** en Windows. Si solo hay un ZIP, extráelo y abre `StationLite.exe`. Para compilar el código fuente, consulta [Build](#build).
 3. Registra tu aplicación en [Spotify Dashboard](https://developer.spotify.com/dashboard) con Web API y Web Playback SDK. Configura exactamente `http://127.0.0.1:8787/callback` como URI de redirección. Introduce el **Client ID** público cuando se solicite. Mantén el Client Secret fuera de la aplicación.
 4. Pulsa **Conectar** y autoriza Spotify en el navegador. Si usas una aplicación con acceso restringido, comprueba que la cuenta esté autorizada en el Dashboard.
 5. Haz doble clic en una canción o lista para escuchar en **Este PC**. Para controlar un teléfono, abre Spotify en él, pulsa **Móvil** y selecciona el equipo con doble clic.
@@ -62,7 +62,7 @@ During a three-minute test with the same track, Station Lite with the visualizer
 ### Getting started
 
 1. Install .NET Framework 4.8 and [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if needed. Playback requires Spotify Premium.
-2. For a source checkout, follow [Build](#build). For a compiled package, run `StationLite.exe` directly or use `Instalar.cmd` to add **Station Lite** to your Windows Start menu.
+2. Close Station Lite, including the tray icon. Run the file ending in `-Setup.exe` and follow the wizard. It installs for your user account and can be removed from **Installed apps** in Windows. If only a ZIP is available, extract it and open `StationLite.exe`. For source builds, see [Build](#build).
 3. Register your app in the [Spotify Dashboard](https://developer.spotify.com/dashboard) with Web API and Web Playback SDK access. Add the exact redirect URI `http://127.0.0.1:8787/callback`. Enter your public **Client ID** when prompted. Keep your Client Secret out of the app.
 4. Click **EN** in the header to switch from Spanish to English. Click **Connect** and authorize Spotify in your browser. If your app has restricted access, check that the account is authorized in the Dashboard.
 5. Double-click a song or playlist to play on **This PC**. To control a phone, open Spotify on it, click **Phone** and double-click the device.
@@ -90,6 +90,14 @@ La compilación descarga el SDK de WebView2 desde NuGet y verifica su SHA-256. P
 
 The build downloads the WebView2 SDK from NuGet and verifies its SHA-256. Distribute a clean build with the SDK license. Never include local configuration or session files.
 
+Para crear el instalador desde una compilación existente, ejecuta el siguiente comando con la versión correspondiente. El script descarga Inno Setup 6.7.3, comprueba su SHA-256 y genera el instalador en `lab-webview/dist`.
+
+To package an existing build, run the following command with the appropriate version. It downloads Inno Setup 6.7.3, verifies SHA-256 and writes the installer to `lab-webview/dist`.
+
+```powershell
+.\Build-Installer.ps1 -Version v0.2.0
+```
+
 ### GitHub Actions
 
 Cada push y pull request compila en Windows, prueba ambos diseños desde el ZIP extraído y verifica el SHA-256 en Linux. El paquete queda disponible durante siete días en [Actions](https://github.com/ehernandezvilla/station-lite/actions/workflows/windows.yml). Usa **Run workflow** para probar sin publicar.
@@ -101,9 +109,9 @@ Every push and pull request builds on Windows, tests both layouts from the extra
 | `v0.2.0-beta.1` | Versión preliminar / Pre-release |
 | `v0.2.0` | Versión estable / Stable release |
 
-Solo el envío de un tag de versión publica el ZIP y su archivo `.sha256`. Usa un tag nuevo para cada versión.
+Solo el envío de un tag de versión publica el instalador, el ZIP y sus archivos `.sha256`. Usa un tag nuevo para cada versión.
 
-Only pushing a version tag publishes the ZIP and its `.sha256` file. Use a new tag for each release.
+Only pushing a version tag publishes the installer, ZIP and their `.sha256` files. Use a new tag for each release.
 
 ### Pruebas / Tests
 
