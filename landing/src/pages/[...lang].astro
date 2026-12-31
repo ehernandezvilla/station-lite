@@ -30,6 +30,8 @@ const app = {
  softwareRequirements:".NET Framework 4.8, WebView2 Runtime, Spotify Premium, Spotify Client ID",
  offers:{"@type":"Offer",price:0,priceCurrency:"USD",url:repo+"/releases/tag/"+version}
 };
+const measurement = import.meta.env.GA_MEASUREMENT_ID?.trim() || "";
+const analytics = process.env.VERCEL_ENV === "production" && /^G-[A-Z0-9]{6,16}$/.test(measurement);
 const features = [
  ["M3 4v16M8 4v16M13 4v16M17 5l4 14",t("Your library","Tu biblioteca"),t("Browse playlists, albums and saved tracks without starting the audio engine.","Explora tus listas, álbumes y favoritos sin iniciar el motor de audio.")],
  ["M11 17H2V4h18v4M4 21h7M15 10h7v12h-7zM18 19h1","Spotify Connect",t("Listen on your PC or control playback on your phone.","Escucha en tu PC o controla lo que suena en tu móvil.")],
@@ -117,7 +119,18 @@ const features = [
   </div>
 </section>
 </main>
-<footer>{t("Station Lite is an independent project and is not affiliated with Spotify.","Station Lite es un proyecto independiente sin afiliación con Spotify.")} <a href={repo+"/blob/main/LICENSE"}>{t("MIT license","Licencia MIT")}</a></footer>
+<footer>{t("Station Lite is an independent project and is not affiliated with Spotify.","Station Lite es un proyecto independiente sin afiliación con Spotify.")}
+  <div class="credits">
+    <a class="support" href="https://www.bakslash.com/">{t("Supported by","Con el apoyo de")} <img src="/bakslash.png" alt="Bakslash" width="112" height="30"/></a>
+    {analytics && <button id="privacy" hidden>{t("Cookie settings","Configurar cookies")}</button>}
+    <a href={repo+"/blob/main/LICENSE"}>{t("MIT license","Licencia MIT")}</a>
+  </div>
+</footer>
+{analytics && <aside id="consent" data-id={measurement} hidden aria-label={t("Analytics cookies","Cookies de análisis")}>
+  <p>{t("May we use Google Analytics cookies to measure visits, download clicks and how you use this site? You can change your choice in Cookie settings.","¿Podemos usar cookies de Google Analytics para medir visitas, clics de descarga y cómo usas esta web? Puedes cambiar tu elección en Configurar cookies.")} <a href="https://policies.google.com/technologies/partner-sites">{t("Learn more","Más información")}</a></p>
+  <button data-choice="no">{t("Decline","Rechazar")}</button>
+  <button data-choice="yes">{t("Accept","Aceptar")}</button>
+</aside>}
 <script>
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 if (motion.matches && "IntersectionObserver" in window) {
@@ -130,7 +143,8 @@ if (motion.matches && "IntersectionObserver" in window) {
   });
   document.querySelectorAll("section[id]").forEach(section => observer.observe(section));
 }
-const buttons = document.querySelectorAll('button');
+import '../analytics.js';
+const buttons = document.querySelectorAll<HTMLButtonElement>('.switch button');
 const player = document.querySelector<HTMLImageElement>('#player')!;
 buttons.forEach(button=>button.onclick=()=>{
  const name=button.textContent!;
@@ -140,6 +154,3 @@ buttons.forEach(button=>button.onclick=()=>{
 });
 </script>
 </body></html>
-
-
-
