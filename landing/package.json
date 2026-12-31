@@ -1,0 +1,21 @@
+{
+  "name": "landing",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro",
+    "build": "astro build",
+    "preview": "astro preview",
+    "seo": "node seo.mjs",
+    "cards": "node seo.mjs --cards"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "lighthouse": "^12.8.2",
+    "playwright-core": "^1.66.1"
+  }
+}

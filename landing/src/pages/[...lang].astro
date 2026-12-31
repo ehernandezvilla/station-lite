@@ -1,0 +1,145 @@
+﻿---
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "../style.css";
+export function getStaticPaths() {
+  return [{params:{lang:undefined}}, {params:{lang:"es"}}];
+}
+const es = Astro.params.lang === "es";
+const t = (en:string, spanish:string) => es ? spanish : en;
+const repo = "https://github.com/ehernandezvilla/station-lite";
+const version = "v0.2.1";
+const file = repo + "/releases/download/" + version + "/StationLite-" + version + "-win-x64";
+const lang = es ? "es" : "en";
+const absolute = (path:string) => new URL(path, Astro.site).href;
+const canonical = absolute(es ? "/es/" : "/");
+const title = t("Station Lite | Lightweight Spotify player for Windows","Station Lite | Reproductor ligero de Spotify para Windows");
+const description = t(
+ "Download Station Lite, an open-source Spotify player for Windows x64. Choose the installer or portable ZIP. Requires Spotify Premium and your own Client ID.",
+ "Descarga Station Lite, reproductor de Spotify de código abierto para Windows x64. Elige instalador o ZIP portátil. Requiere Spotify Premium y Client ID propio."
+);
+const image = absolute("/og-"+lang+".png");
+const alt = t("Station Lite for Windows with the classic Winamp skin","Station Lite para Windows con el diseño clásico Winamp");
+const app = {
+ "@context":"https://schema.org", "@type":"SoftwareApplication",
+ "@id":absolute("/#app"), name:"Station Lite", url:canonical, description, image,
+ applicationCategory:"MultimediaApplication", operatingSystem:"Windows x64",
+ softwareVersion:version.slice(1), inLanguage:["en","es"],
+ screenshot:["/winamp.png","/aurora.png"].map(absolute),
+ downloadUrl:file+"-Setup.exe", license:repo+"/blob/main/LICENSE",
+ sameAs:repo, author:{"@type":"Person",name:"Eduardo Hernández Villa",url:"https://ehernandezvilla.dev/"},
+ softwareRequirements:".NET Framework 4.8, WebView2 Runtime, Spotify Premium, Spotify Client ID",
+ offers:{"@type":"Offer",price:0,priceCurrency:"USD",url:repo+"/releases/tag/"+version}
+};
+const features = [
+ ["M3 4v16M8 4v16M13 4v16M17 5l4 14",t("Your library","Tu biblioteca"),t("Browse playlists, albums and saved tracks without starting the audio engine.","Explora tus listas, álbumes y favoritos sin iniciar el motor de audio.")],
+ ["M11 17H2V4h18v4M4 21h7M15 10h7v12h-7zM18 19h1","Spotify Connect",t("Listen on your PC or control playback on your phone.","Escucha en tu PC o controla lo que suena en tu móvil.")],
+ ["M2 10v4M7 5v14M12 2v20M17 7v10M22 9v6",t("Live waveform","Ondas en vivo"),t("Click the cover art to see a live waveform of the audio playing on your PC.","Haz clic en la portada para ver el ritmo del audio de tu PC en tiempo real.")]
+];
+---
+<!doctype html>
+<html lang={es ? "es" : "en"}>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title}</title>
+<meta name="description" content={description}/>
+<meta name="robots" content={process.env.VERCEL_ENV==="preview" ? "noindex" : "index,follow,max-image-preview:large"}/>
+<link rel="canonical" href={canonical}/>
+<link rel="alternate" hreflang="en" href={absolute("/")}/>
+<link rel="alternate" hreflang="es" href={absolute("/es/")}/>
+<link rel="alternate" hreflang="x-default" href={absolute("/")}/>
+<link rel="icon" href="/logo.svg"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Station Lite"/>
+<meta property="og:locale" content={t("en_US","es_CL")}/>
+<meta property="og:locale:alternate" content={t("es_CL","en_US")}/>
+<meta property="og:url" content={canonical}/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:image" content={image}/>
+<meta property="og:image:type" content="image/png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={alt}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content={title}/>
+<meta name="twitter:description" content={description}/>
+<meta name="twitter:image" content={image}/>
+<meta name="twitter:image:alt" content={alt}/>
+<script type="application/ld+json" set:html={JSON.stringify(app).replace(/</g,"\u003c")}/>
+</head>
+<body>
+<header><nav>
+<a class="brand" href={es ? "/es/" : "/"}><img width="34" src="/logo.svg" alt=""/>Station Lite</a>
+<a class="wide" href="#funciones">{t("Features","Funciones")}</a>
+<a class="wide" href="#rendimiento">{t("Performance","Rendimiento")}</a>
+<a class="wide" href="#inicio">{t("Get started","Primeros pasos")}</a>
+<div class="languages" aria-label={t("Language","Idioma")} role="group">
+<a href="/" lang="en" aria-label="English" aria-current={!es ? "page" : undefined}>EN</a>
+<a href="/es/" lang="es" aria-label="Español" aria-current={es ? "page" : undefined}>ES</a>
+</div>
+<a class="git" aria-label="GitHub" href={repo}><svg viewBox="0 0 24 24" width="19" fill="currentColor"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.4 3.5 1.1.1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.3-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.4 1.3a12 12 0 0 1 6 0c2.3-1.6 3.3-1.3 3.3-1.3.7 1.7.3 3 .2 3.3.8.9 1.3 2 1.3 3.3 0 4.7-2.9 5.7-5.6 6 .5.4.9 1.2.9 2.3v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 0"/></svg> GitHub</a>
+</nav></header>
+<main>
+<section class="hero">
+<div class="art"><svg class="waves" viewBox="0 0 1100 620" preserveAspectRatio="none" aria-hidden="true">
+{Array.from({length:88},(_,i)=> <path d={`M0 ${380+i*2} C260 ${570-i*5} 290 ${30+i*6} 565 ${300+i*1.7} S890 ${-130+i*7} 1100 ${145+i*2.7}`} fill="none" stroke={i<46?"#a586ff":"#8060ff"} stroke-width=".85" opacity={.35+.28*Math.cos(i/10)}/>)}
+</svg></div>
+<div class="intro">
+<a class="version" href={repo+"/releases/tag/"+version}>{version}</a>
+<h1><strong>Station Lite</strong>{t("Your music.","Tu música.")}<br/><span>{t("Less memory.","Menos memoria.")}</span></h1>
+<p>{t("A lightweight, open-source Spotify player for Windows. Browse your library and control playback across devices in one compact window.","Un reproductor ligero de código abierto para Spotify en Windows. Tu biblioteca y tus dispositivos, en una ventana compacta.")}</p>
+<div class="actions"><a class="primary" href={file+"-Setup.exe"}><svg width="17" viewBox="0 0 18 18" fill="currentColor"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>{t("Download for Windows x64","Descargar para Windows x64")}</a>
+<a href={file+".zip"}>{t("Portable ZIP","ZIP portátil")} <svg width="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a></div>
+<div class="note">{t("Requires Spotify Premium and your own","Requiere Spotify Premium y un")} <a href="#inicio">{t("Client ID","Client ID propio")}</a>.</div>
+</div>
+<div class="demo">
+<div class="screen"><img id="player" src="/winamp.png" fetchpriority="high" alt="Station Lite · Winamp"/></div>
+<div class="switch" role="group" aria-label={t("Player design","Diseño del reproductor")}><button aria-pressed="true">Winamp</button><button aria-pressed="false">Aurora</button></div>
+</div>
+</section>
+<section id="funciones" aria-label={t("Features","Funciones")}>{features.map(([path,title,copy])=><article><svg width="27" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d={path}/></svg><h2>{title}</h2><p>{copy}</p></article>)}</section>
+<section id="rendimiento" class="split"><div><small>{t("PERFORMANCE","RENDIMIENTO")}</small><h2>{t("Memory usage","Memoria en uso")}</h2><p>{t("Average private memory while playing the same song for three minutes with the Station Lite waveform turned off.","Promedio de memoria privada al reproducir la misma canción durante tres minutos, con las ondas desactivadas en Station Lite.")}</p><a href={repo+"/tree/main/docs/benchmark"}>{t("See how we tested","Ver condiciones de la prueba")}</a></div>
+<div>{[["Station Lite",307],[t("Spotify desktop","Spotify de escritorio"),834],[t("Spotify in Chrome","Spotify en Chrome"),1220]].map(([name,value])=><div class="bar">{name}<b>{value} MiB</b><div style={"width:"+Number(value)/12.2+"%"}></div></div>)}</div></section>
+<section id="inicio" class="split"><div><small>{t("GET STARTED","PRIMEROS PASOS")}</small><h2>{t("Connect your account","Conecta tu cuenta")}</h2><a href={repo+t("#getting-started","#primer-uso")}>{t("Setup guide","Guía de instalación")}</a></div>
+<ol><li>{t("Install Station Lite or extract the ZIP on Windows x64. You’ll need .NET Framework 4.8 and WebView2 Runtime.","Instala Station Lite o extrae el ZIP en Windows x64. Necesitas .NET Framework 4.8 y WebView2 Runtime.")}</li><li>{t("Register an app in","Registra una app en")} <a href="https://developer.spotify.com/dashboard">Spotify Dashboard</a> {t("with Web API and Web Playback SDK. Use this redirect URI","con Web API y Web Playback SDK. Usa esta URI de redirección")} <code>http://127.0.0.1:8787/callback</code></li><li>{t("Enter only the public Client ID in Station Lite. Select Connect and authorize your Premium account.","Introduce solo el Client ID público en Station Lite. Pulsa Conectar y autoriza tu cuenta Premium.")}</li></ol></section>
+<section class="split" id="contribute">
+  <div>
+    <small>{t("OPEN SOURCE","CÓDIGO ABIERTO")}</small>
+    <h2>{t("Help improve Station Lite","Ayuda a mejorar Station Lite")}</h2>
+    <p>{t("Developed by","Desarrollado por")} <a href="https://ehernandezvilla.dev/">Eduardo Hernández Villa</a>.</p>
+  </div>
+  <div class="contribute">
+    <p>{t("Found a bug or have an idea? Check the open issues first. If you’re submitting a pull request, explain what changed and how you tested it. Include a screenshot for visual changes.","¿Encontraste un error o tienes una idea? Revisa primero los temas abiertos. Si envías un pull request, explica qué cambiaste y cómo lo probaste. Incluye una captura si hay cambios visuales.")}</p>
+    <a href={repo+"/issues"}>{t("Browse issues","Ver temas abiertos")}</a>
+    <a href={repo+"/issues/new?template=bug.yml"}>{t("Report a bug","Reportar un error")}</a>
+    <a href={repo+"/issues/new?template=feature.yml"}>{t("Suggest a feature","Proponer una mejora")}</a>
+  </div>
+</section>
+</main>
+<footer>{t("Station Lite is an independent project and is not affiliated with Spotify.","Station Lite es un proyecto independiente sin afiliación con Spotify.")} <a href={repo+"/blob/main/LICENSE"}>{t("MIT license","Licencia MIT")}</a></footer>
+<script>
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+if (motion.matches && "IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (motion.matches) entry.target.classList.add("entered");
+    }
+  });
+  document.querySelectorAll("section[id]").forEach(section => observer.observe(section));
+}
+const buttons = document.querySelectorAll('button');
+const player = document.querySelector<HTMLImageElement>('#player')!;
+buttons.forEach(button=>button.onclick=()=>{
+ const name=button.textContent!;
+ player.src='/'+name.toLowerCase()+'.png';
+ player.alt="Station Lite · "+name;
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+});
+</script>
+</body></html>
+
+
+

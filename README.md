@@ -136,6 +136,8 @@ Station Lite is an independent project and is not affiliated with Spotify.
 
 ## Participa / Contribute
 
+[Guía para colaborar / Contribution guidelines](CONTRIBUTING.md)
+
 [Reportar un error / Report a bug](https://github.com/ehernandezvilla/station-lite/issues/new?template=bug.yml) · [Sugerir una mejora / Request a feature](https://github.com/ehernandezvilla/station-lite/issues/new?template=feature.yml)
 
 ## Licencia / License
